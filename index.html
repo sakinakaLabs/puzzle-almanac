@@ -1,0 +1,2496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle Almanac</title>
+<style>
+@font-face {
+  font-family: 'Fraunces Display';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/fraunces-bold600.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces Display';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/fraunces-italic500.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/plexmono-400.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/plexmono-600.woff2) format('woff2');
+}
+
+:root {
+  --paper: #FAFAFA;
+  --paper-line: #D3D6DA;
+  --card: #FFFFFF;
+  --card-line: #D3D6DA;
+  --ink: #121213;
+  --ink-soft: #787C7E;
+  --ink-faint: #9AA0A6;
+  --sudoku: #1859B5;
+  --sudoku-strong: #0D3E85;
+  --sudoku-soft: #DCEBFB;
+  --sudoku-peer: #F1F2F4;
+  --pips: #D2491C;
+  --pips-strong: #A03714;
+  --pips-soft: #FBE3D6;
+  --danger: #C0392B;
+  --shadow: rgba(18, 18, 19, 0.10);
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --font-display: 'Fraunces Display', Georgia, 'Iowan Old Style', serif;
+  --font-mono: 'Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121213;
+    --paper-line: #3A3A3C;
+    --card: #1E1F20;
+    --card-line: #3A3A3C;
+    --ink: #F5F5F5;
+    --ink-soft: #A3A3A3;
+    --ink-faint: #6E6E6E;
+    --sudoku: #6FA8F5;
+    --sudoku-strong: #9CC6FA;
+    --sudoku-soft: #16304D;
+    --sudoku-peer: #232426;
+    --pips: #F0824A;
+    --pips-strong: #F6A472;
+    --pips-soft: #3A2414;
+    --danger: #E5786D;
+    --shadow: rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121213;
+  --paper-line: #3A3A3C;
+  --card: #1E1F20;
+  --card-line: #3A3A3C;
+  --ink: #F5F5F5;
+  --ink-soft: #A3A3A3;
+  --ink-faint: #6E6E6E;
+  --sudoku: #6FA8F5;
+  --sudoku-strong: #9CC6FA;
+  --sudoku-soft: #16304D;
+  --sudoku-peer: #232426;
+  --pips: #F0824A;
+  --pips-strong: #F6A472;
+  --pips-soft: #3A2414;
+  --danger: #E5786D;
+  --shadow: rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --paper: #FAFAFA;
+  --paper-line: #D3D6DA;
+  --card: #FFFFFF;
+  --card-line: #D3D6DA;
+  --ink: #121213;
+  --ink-soft: #787C7E;
+  --ink-faint: #9AA0A6;
+  --sudoku: #1859B5;
+  --sudoku-strong: #0D3E85;
+  --sudoku-soft: #DCEBFB;
+  --sudoku-peer: #F1F2F4;
+  --pips: #D2491C;
+  --pips-strong: #A03714;
+  --pips-soft: #FBE3D6;
+  --danger: #C0392B;
+  --shadow: rgba(18, 18, 19, 0.10);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+button { font-family: inherit; }
+::selection { background: var(--sudoku-soft); }
+
+.app { max-width: 760px; margin: 0 auto; padding: 20px 18px 64px; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand-mark {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.5rem;
+  color: var(--sudoku);
+}
+.brand h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+.brand .today {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.theme-toggle {
+  border: 1px solid var(--card-line);
+  background: var(--card);
+  color: var(--ink-soft);
+  width: 34px; height: 34px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.theme-toggle:hover { color: var(--ink); }
+.theme-toggle:active { transform: scale(0.92); }
+.theme-toggle:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--sudoku);
+  outline-offset: 2px;
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+  border-bottom: 1px solid var(--card-line);
+}
+.tab {
+  appearance: none;
+  border: 1px solid var(--card-line);
+  border-bottom: none;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 9px 18px 10px;
+  border-radius: 10px 10px 0 0;
+  cursor: pointer;
+  position: relative;
+  top: 1px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.tab[data-tab="sudoku"].active { color: var(--sudoku-strong); background: var(--card); border-bottom: 2px solid var(--card); }
+.tab[data-tab="pips"].active { color: var(--pips-strong); background: var(--card); border-bottom: 2px solid var(--card); }
+.tab[data-tab="almanac"].active { color: var(--ink); background: var(--card); border-bottom: 2px solid var(--card); }
+.tab:not(.active):hover { color: var(--ink); }
+
+/* ---------- Day strip ---------- */
+.daystrip-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-top: none;
+  padding: 10px 12px;
+  border-radius: 0 0 12px 12px;
+  margin-bottom: 20px;
+}
+.daystrip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  flex: 1;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+.day-chip {
+  flex: 0 0 auto;
+  width: 50px;
+  border: 1px solid var(--card-line);
+  border-radius: 9px;
+  background: var(--paper);
+  cursor: pointer;
+  padding: 5px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+}
+.day-chip .dow { font-size: 0.6rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-faint); }
+.day-chip .dom { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.day-chip .ticks { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.day-chip .tick-row { display: flex; gap: 2px; justify-content: center; }
+.day-chip .tick-row i { width: 8px; height: 3px; border-radius: 1px; background: var(--card-line); display: block; }
+.day-chip .tick-row.sudoku i.done { background: var(--sudoku); }
+.day-chip .tick-row.pips i.done { background: var(--pips); }
+.day-chip.active .tick-row i { background: rgba(255,255,255,0.25); }
+.day-chip.active .tick-row.sudoku i.done { background: var(--sudoku-strong); filter: brightness(1.6); }
+.day-chip.active .tick-row.pips i.done { background: var(--pips-strong); filter: brightness(1.6); }
+.day-chip.active { background: var(--ink); border-color: var(--ink); }
+.day-chip.active .dow, .day-chip.active .dom { color: var(--card); }
+.day-chip.future { opacity: 0.35; cursor: not-allowed; }
+.jump-date {
+  display: flex; flex-direction: column; gap: 2px;
+  font-size: 0.65rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.04em;
+  flex: 0 0 auto;
+}
+.jump-date input {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  border: 1px solid var(--card-line);
+  border-radius: 7px;
+  padding: 5px 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ---------- Game card shell ---------- */
+.game-view[hidden] { display: none; }
+.game-card {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: 0 8px 24px -12px var(--shadow);
+}
+.game-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.game-title { display: flex; align-items: center; gap: 10px; }
+.game-title h2 { font-size: 1.35rem; font-weight: 600; }
+#view-sudoku .game-title h2 { color: var(--sudoku-strong); }
+#view-pips .game-title h2 { color: var(--pips-strong); }
+.pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  opacity: 0.85;
+}
+.game-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.difficulty-select {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.difficulty-select button {
+  border: 1px solid var(--card-line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  border-radius: 9px;
+  padding: 8px 6px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.difficulty-select button small {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+  letter-spacing: 0.01em;
+}
+#view-sudoku .difficulty-select button.active { background: var(--sudoku-soft); border-color: var(--sudoku); color: var(--sudoku-strong); }
+#view-sudoku .difficulty-select button.active small { color: var(--sudoku-strong); opacity: 0.75; }
+#view-pips .difficulty-select button.active { background: var(--pips-soft); border-color: var(--pips); color: var(--pips-strong); }
+#view-pips .difficulty-select button.active small { color: var(--pips-strong); opacity: 0.75; }
+.difficulty-select button:not(.active):hover { color: var(--ink); border-color: var(--ink-faint); }
+.difficulty-select button .done-mark { font-size: 0.6rem; }
+.timer {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.status { font-size: 0.75rem; color: var(--ink-soft); min-height: 1em; }
+.status.solved { color: var(--sudoku-strong); font-weight: 600; }
+
+/* ---------- Sudoku ---------- */
+.sudoku-board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--card-line);
+  gap: 1px;
+  user-select: none;
+}
+.sudoku-cell {
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  position: relative;
+  color: var(--ink);
+}
+.sudoku-cell.clue { font-weight: 600; }
+.sudoku-cell.entry { color: var(--sudoku-strong); font-weight: 600; }
+.sudoku-cell.selected { background: var(--sudoku-soft); }
+.sudoku-cell.peer:not(.selected) { background: var(--sudoku-peer); }
+.sudoku-cell.same-value:not(.selected) { box-shadow: inset 0 0 0 2px var(--sudoku); }
+.sudoku-cell.conflict { color: var(--danger); }
+.sudoku-cell.box-right { border-right: 2px solid var(--ink); }
+.sudoku-cell.box-bottom { border-bottom: 2px solid var(--ink); }
+.sudoku-cell.readonly { cursor: default; }
+.sudoku-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+}
+.sudoku-notes span {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.32em;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+}
+.sudoku-controls { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.numpad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+.numpad button {
+  border: 1px solid var(--card-line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 9px 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.numpad button:hover { border-color: var(--sudoku); color: var(--sudoku-strong); }
+.numpad button.complete {
+  background: transparent;
+  border-color: var(--paper-line);
+  color: var(--ink-faint);
+  cursor: default;
+  opacity: 0.5;
+}
+.numpad button.complete:hover { border-color: var(--paper-line); color: var(--ink-faint); }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.tool-btn {
+  border: 1px solid var(--card-line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tool-btn:hover { color: var(--ink); border-color: var(--ink-faint); }
+.tool-btn.active { background: var(--sudoku-soft); color: var(--sudoku-strong); border-color: var(--sudoku); }
+.tool-btn.subtle { opacity: 0.7; }
+.tool-btn.file-btn { position: relative; overflow: hidden; }
+.tool-btn.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* ---------- Pips ---------- */
+.pips-board-wrap { display: flex; justify-content: center; padding: 6px 0 18px; }
+.pips-board {
+  display: grid;
+  gap: 3px;
+}
+.pips-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+}
+.pips-cell.empty-slot { visibility: hidden; cursor: default; }
+.pips-cell .constraint-label {
+  position: absolute;
+  top: 3px; left: 3px;
+  min-width: 16px;
+  text-align: center;
+  background: var(--card);
+  border: 1.5px solid var(--ink-faint);
+  border-radius: 5px;
+  padding: 1px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--ink);
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  z-index: 2;
+}
+.pips-cell.region-status-bad { outline: 2px solid var(--danger); outline-offset: -2px; z-index: 1; }
+.pips-cell.region-status-ok { outline: 2px solid var(--sudoku); outline-offset: -2px; z-index: 1; }
+.domino-face {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  box-sizing: border-box;
+}
+.domino-face .dot { border-radius: 50%; margin: auto; width: 58%; height: 58%; background: transparent; }
+.domino-face .dot.on { background: var(--ink); }
+.pips-cell.occupied .domino-face .dot.on { background: var(--ink); }
+
+.pips-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 10px;
+  justify-content: center;
+  padding: 14px 8px;
+  border-top: 1px dashed var(--card-line);
+  min-height: 64px;
+}
+.domino-slot {
+  flex: 0 0 auto;
+  width: 66px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.domino-tile {
+  display: flex;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--card);
+  box-shadow: 0 2px 5px -2px var(--shadow);
+  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.3, 1.2), box-shadow 0.15s ease;
+  touch-action: none;
+}
+.domino-tile.vertical { flex-direction: column; }
+.domino-tile:hover { transform: translateY(-2px); }
+.domino-tile.selected {
+  transform: scale(1.18) translateY(-3px);
+  outline: 2px solid var(--pips);
+  outline-offset: 3px;
+  box-shadow: 0 10px 20px -6px var(--shadow);
+  z-index: 2;
+  position: relative;
+}
+.domino-tile.used { visibility: hidden; }
+.domino-tile.dragging { opacity: 0.3; }
+.domino-half {
+  width: 30px; height: 30px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 4px;
+}
+.domino-tile:not(.vertical) .domino-half + .domino-half { border-left: 2px solid var(--ink); }
+.domino-tile.vertical .domino-half + .domino-half { border-left: none; border-top: 2px solid var(--ink); }
+.domino-half .dot { border-radius: 50%; margin: auto; width: 55%; height: 55%; background: transparent; }
+.domino-half .dot.on { background: var(--ink); }
+.domino-ghost {
+  position: fixed;
+  display: flex;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  z-index: 200;
+  transform: translate(-50%, -50%) scale(1.15);
+}
+.domino-ghost.vertical { flex-direction: column; }
+.domino-ghost:not(.vertical) .domino-half + .domino-half { border-left: 2px solid var(--ink); }
+.domino-ghost.vertical .domino-half + .domino-half { border-left: none; border-top: 2px solid var(--ink); }
+.pips-controls { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.pips-hint { font-size: 0.78rem; color: var(--ink-faint); text-align: center; }
+.pips-cell.drag-target-valid { outline: 3px solid var(--sudoku); outline-offset: -3px; }
+.pips-cell.drag-target-invalid { outline: 3px solid var(--danger); outline-offset: -3px; }
+.pips-cell.tile-selected {
+  transform: scale(1.1);
+  z-index: 3;
+  outline: 2px solid var(--pips);
+  outline-offset: -2px;
+  box-shadow: 0 6px 14px -4px var(--shadow);
+}
+.pips-tray.drop-remove-hint {
+  background: rgba(192, 57, 43, 0.1);
+  border-top-color: var(--danger);
+}
+
+/* ---------- Almanac ---------- */
+.almanac { display: flex; flex-direction: column; gap: 20px; }
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.stat-tile {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.stat-tile .label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); }
+.stat-tile .value { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 3px; }
+.stat-tile .value.sudoku-color { color: var(--sudoku-strong); }
+.stat-tile .value.pips-color { color: var(--pips-strong); }
+
+.best-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.best-times-card {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.best-times-card h4 { font-size: 0.8rem; font-weight: 600; margin: 0 0 8px; }
+.best-times-card.sudoku h4 { color: var(--sudoku-strong); }
+.best-times-card.pips h4 { color: var(--pips-strong); }
+.best-times-row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; font-size: 0.82rem; color: var(--ink-soft); }
+.best-times-row span:last-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+
+.heatmaps { display: flex; flex-direction: column; gap: 16px; }
+.heatmap-block {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+.heatmap-block h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 10px; }
+.heatmap-block.sudoku h3 { color: var(--sudoku-strong); }
+.heatmap-block.pips h3 { color: var(--pips-strong); }
+.heatmap-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.heatmap-cell { width: 11px; height: 11px; border-radius: 2.5px; background: var(--paper-line); }
+.heatmap-legend { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 0.65rem; color: var(--ink-faint); }
+.heatmap-legend .heatmap-cell { width: 9px; height: 9px; }
+
+.history-table-wrap { background: var(--card); border: 1px solid var(--card-line); border-radius: var(--radius-md); padding: 14px; }
+.history-actions { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.history-table-scroll { overflow-x: auto; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.history-table th {
+  text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--ink-faint); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--card-line);
+}
+.history-table td { padding: 7px 8px; border-bottom: 1px solid var(--paper-line); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.history-table td.game-sudoku { color: var(--sudoku-strong); }
+.history-table td.game-pips { color: var(--pips-strong); }
+.history-table tbody tr:last-child td { border-bottom: none; }
+.empty-note { color: var(--ink-faint); font-size: 0.85rem; padding: 8px 2px; }
+
+/* ---------- Completion modal ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 18, 19, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+.modal-overlay[hidden] { display: none; }
+.modal-card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px 26px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.5);
+  animation: modal-pop 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.1);
+}
+@keyframes modal-pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal-icon { font-size: 2.4rem; line-height: 1; margin-bottom: 6px; }
+.modal-card h3 { font-size: 1.5rem; font-weight: 600; }
+.modal-subtitle { color: var(--ink-soft); font-size: 0.9rem; margin: 6px 0 0; }
+.modal-time {
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 14px 0 4px;
+  color: var(--ink);
+}
+.modal-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sudoku-strong);
+  background: var(--sudoku-soft);
+  border-radius: 999px;
+  padding: 4px 12px;
+  margin-bottom: 16px;
+}
+.modal-close {
+  border: none;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 11px 0;
+  width: 100%;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.modal-close:hover { opacity: 0.85; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 480px) {
+  .brand h1 { font-size: 1.2rem; }
+  .game-card { padding: 14px; }
+  .domino-half { width: 24px; height: 24px; }
+  .domino-slot { width: 54px; height: 54px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">&#9998;</span>
+      <div>
+        <h1>Puzzle Almanac</h1>
+        <div class="today" id="todayLabel"></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">&#9681;</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="sudoku">Sudoku</button>
+    <button class="tab" data-tab="pips">Pips</button>
+    <button class="tab" data-tab="almanac">Almanac</button>
+  </nav>
+
+  <div class="daystrip-wrap">
+    <div class="daystrip" id="daystrip"></div>
+    <label class="jump-date">
+      <span>Jump to date</span>
+      <input type="date" id="datePicker">
+    </label>
+  </div>
+
+  <main id="main">
+    <section class="game-view" id="view-sudoku" data-game="sudoku">
+      <div class="game-card">
+        <div class="game-head">
+          <div class="game-title">
+            <h2>Sudoku</h2>
+          </div>
+          <div class="game-meta">
+            <span class="timer" id="sudokuTimer">00:00</span>
+            <span class="status" id="sudokuStatus"></span>
+          </div>
+        </div>
+        <div class="difficulty-select" id="sudokuDifficultySelect">
+          <button type="button" data-difficulty="easy">Easy</button>
+          <button type="button" data-difficulty="medium">Medium</button>
+          <button type="button" data-difficulty="hard">Hard</button>
+        </div>
+        <div class="sudoku-board" id="sudokuBoard"></div>
+        <div class="sudoku-controls">
+          <div class="numpad" id="sudokuNumpad"></div>
+          <div class="tools">
+            <button id="sudokuNotesToggle" class="tool-btn">Notes</button>
+            <button id="sudokuErase" class="tool-btn">Erase</button>
+            <button id="sudokuReset" class="tool-btn subtle">Restart puzzle</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-view" id="view-pips" data-game="pips" hidden>
+      <div class="game-card">
+        <div class="game-head">
+          <div class="game-title">
+            <h2>Pips</h2>
+          </div>
+          <div class="game-meta">
+            <span class="timer" id="pipsTimer">00:00</span>
+            <span class="status" id="pipsStatus"></span>
+          </div>
+        </div>
+        <div class="difficulty-select" id="pipsDifficultySelect">
+          <button type="button" data-difficulty="easy">Easy</button>
+          <button type="button" data-difficulty="medium">Medium</button>
+          <button type="button" data-difficulty="hard">Hard</button>
+        </div>
+        <div class="pips-board-wrap">
+          <div class="pips-board" id="pipsBoard"></div>
+        </div>
+        <div class="pips-tray" id="pipsTray"></div>
+        <div class="pips-controls">
+          <span class="pips-hint" id="pipsHint">Tap a domino to select it, tap again to rotate, then drag it onto the board.</span>
+          <button id="pipsReset" class="tool-btn subtle">Restart puzzle</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-view" id="view-almanac" data-game="almanac" hidden>
+      <div class="almanac">
+        <div class="stat-tiles" id="statTiles"></div>
+        <div class="best-times" id="bestTimes"></div>
+        <div class="heatmaps" id="heatmaps"></div>
+        <div class="history-table-wrap">
+          <div class="history-actions">
+            <button id="exportBtn" class="tool-btn">Export backup (.json)</button>
+            <label class="tool-btn file-btn">Import backup<input type="file" id="importInput" accept="application/json"></label>
+          </div>
+          <div class="history-table-scroll">
+            <table class="history-table" id="historyTable">
+              <thead><tr><th>Date</th><th>Game</th><th>Difficulty</th><th>Time</th></tr></thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-note" id="historyEmpty" hidden>No completed puzzles yet &mdash; play today's Sudoku or Pips to start your streak.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="completionModal" hidden>
+    <div class="modal-card">
+      <div class="modal-icon" id="modalIcon">&#127881;</div>
+      <h3 id="modalTitle">Congratulations!</h3>
+      <p class="modal-subtitle" id="modalSubtitle"></p>
+      <div class="modal-time" id="modalTime"></div>
+      <div class="modal-badge" id="modalBadge" hidden>New best time</div>
+      <button type="button" class="modal-close" id="modalCloseBtn">Nice!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+function pad2(n) { return String(n).padStart(2, '0'); }
+function toDateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr() { return toDateStr(new Date()); }
+function dateFromStr(s) { return new Date(s + 'T00:00:00'); }
+function addDays(dateStr, n) { const d = dateFromStr(dateStr); d.setDate(d.getDate() + n); return toDateStr(d); }
+function dayOfWeek(dateStr) { return dateFromStr(dateStr).getDay(); }
+const DOW_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function formatLongDate(dateStr) {
+  return dateFromStr(dateStr).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+const DIFFICULTIES = ['easy', 'medium', 'hard'];
+function formatTime(totalSeconds) {
+  const s = Math.max(0, Math.round(totalSeconds));
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return pad2(m) + ':' + pad2(sec);
+}
+
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashSeed(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 3266489917);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+function rngFromString(str) { return mulberry32(hashSeed(str)); }
+function pickOne(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+function shuffle(rng, arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function el(tag, attrs, children) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'text') e.textContent = attrs[k];
+    else if (k.startsWith('on') && typeof attrs[k] === 'function') e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (children) for (const c of children) if (c) e.appendChild(c);
+  return e;
+}
+
+/* =========================================================
+   STORAGE
+   ========================================================= */
+const STORAGE_KEY = 'puzzleAlmanac.v2';
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { scores: [], progress: {}, prefs: {} };
+    const db = JSON.parse(raw);
+    if (!db.scores) db.scores = [];
+    if (!db.progress) db.progress = {};
+    if (!db.prefs) db.prefs = {};
+    return db;
+  } catch (e) { return { scores: [], progress: {}, prefs: {} }; }
+}
+function saveDB(db) { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+function scoreKey(game, dateStr, difficulty) { return game + ':' + dateStr + ':' + difficulty; }
+function getScore(game, dateStr, difficulty) {
+  return loadDB().scores.find(s => s.game === game && s.date === dateStr && s.difficulty === difficulty) || null;
+}
+function recordScore(game, dateStr, difficulty, seconds) {
+  const db = loadDB();
+  const exists = db.scores.find(s => s.game === game && s.date === dateStr && s.difficulty === difficulty);
+  if (exists) return exists;
+  const entry = { game, date: dateStr, difficulty, seconds, completedAt: new Date().toISOString() };
+  db.scores.push(entry);
+  delete db.progress[scoreKey(game, dateStr, difficulty)];
+  saveDB(db);
+  return entry;
+}
+function getHistory(game, difficulty) {
+  return loadDB().scores
+    .filter(s => (!game || s.game === game) && (!difficulty || s.difficulty === difficulty))
+    .sort((a, b) => a.date < b.date ? 1 : -1);
+}
+function saveProgress(game, dateStr, difficulty, payload) {
+  const db = loadDB();
+  db.progress[scoreKey(game, dateStr, difficulty)] = payload;
+  saveDB(db);
+}
+function loadProgress(game, dateStr, difficulty) {
+  const db = loadDB();
+  return db.progress[scoreKey(game, dateStr, difficulty)] || null;
+}
+function clearProgress(game, dateStr, difficulty) {
+  const db = loadDB();
+  delete db.progress[scoreKey(game, dateStr, difficulty)];
+  saveDB(db);
+}
+function getPrefDifficulty(game) {
+  const db = loadDB();
+  return db.prefs[game + 'Difficulty'] || 'easy';
+}
+function setPrefDifficulty(game, difficulty) {
+  const db = loadDB();
+  db.prefs[game + 'Difficulty'] = difficulty;
+  saveDB(db);
+}
+
+/* =========================================================
+   SUDOKU ENGINE
+   ========================================================= */
+function sudokuIsSafe(grid, r, c, v) {
+  for (let i = 0; i < 9; i++) {
+    if (grid[r * 9 + i] === v) return false;
+    if (grid[i * 9 + c] === v) return false;
+  }
+  const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    if (grid[(br + i) * 9 + (bc + j)] === v) return false;
+  }
+  return true;
+}
+function sudokuFill(grid, rng, pos) {
+  if (pos === 81) return true;
+  const r = Math.floor(pos / 9), c = pos % 9;
+  const candidates = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  for (const v of candidates) {
+    if (sudokuIsSafe(grid, r, c, v)) {
+      grid[pos] = v;
+      if (sudokuFill(grid, rng, pos + 1)) return true;
+      grid[pos] = 0;
+    }
+  }
+  return false;
+}
+function generateSolvedSudoku(rng) {
+  const grid = new Array(81).fill(0);
+  sudokuFill(grid, rng, 0);
+  return grid;
+}
+function sudokuCountSolutions(grid, limit) {
+  const g = grid.slice();
+  let count = 0;
+  function solve(pos) {
+    if (count >= limit) return;
+    while (pos < 81 && g[pos] !== 0) pos++;
+    if (pos === 81) { count++; return; }
+    const r = Math.floor(pos / 9), c = pos % 9;
+    for (let v = 1; v <= 9; v++) {
+      if (count >= limit) return;
+      if (sudokuIsSafe(g, r, c, v)) {
+        g[pos] = v;
+        solve(pos + 1);
+        g[pos] = 0;
+      }
+    }
+  }
+  solve(0);
+  return count;
+}
+function carveSudoku(solved, rng, targetGivens) {
+  const puzzle = solved.slice();
+  const order = shuffle(rng, Array.from({ length: 81 }, (_, i) => i));
+  let givens = 81;
+  for (const pos of order) {
+    if (givens <= targetGivens) break;
+    const backup = puzzle[pos];
+    puzzle[pos] = 0;
+    const count = sudokuCountSolutions(puzzle, 2);
+    if (count !== 1) puzzle[pos] = backup;
+    else givens--;
+  }
+  return puzzle;
+}
+/* ---- Human-technique difficulty grader ----
+   A puzzle's tier is the hardest technique needed to solve it using pure logic
+   (no guessing), always trying the easiest applicable technique first — the
+   same principle real sudoku difficulty ratings use. This is what lets us
+   target realistic solve times instead of just counting clues. */
+const GRADE = { EASY: 1, MEDIUM: 2, HARD: 3 };
+const ROWS = [], COLS = [], BOXES = [];
+for (let r = 0; r < 9; r++) { const u = []; for (let c = 0; c < 9; c++) u.push(r * 9 + c); ROWS.push(u); }
+for (let c = 0; c < 9; c++) { const u = []; for (let r = 0; r < 9; r++) u.push(r * 9 + c); COLS.push(u); }
+for (let br = 0; br < 3; br++) for (let bc = 0; bc < 3; bc++) { const u = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) u.push((br * 3 + i) * 9 + (bc * 3 + j)); BOXES.push(u); }
+const UNITS = ROWS.concat(COLS, BOXES);
+function boxIndexOf(idx) { const r = Math.floor(idx / 9), c = idx % 9; return Math.floor(r / 3) * 3 + Math.floor(c / 3); }
+const PEERS = (function () {
+  const peers = [];
+  for (let i = 0; i < 81; i++) {
+    const r = Math.floor(i / 9), c = i % 9, br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    const set = new Set();
+    for (let k = 0; k < 9; k++) { set.add(r * 9 + k); set.add(k * 9 + c); }
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) set.add((br + a) * 9 + (bc + b));
+    set.delete(i);
+    peers.push(Array.from(set));
+  }
+  return peers;
+})();
+function bitCount(mask) { let c = 0; while (mask) { c += mask & 1; mask >>= 1; } return c; }
+function bitsOf(mask) { const arr = []; for (let d = 1; d <= 9; d++) if (mask & (1 << (d - 1))) arr.push(d); return arr; }
+function combinations(arr, size) {
+  const results = [];
+  function rec(start, combo) {
+    if (combo.length === size) { results.push(combo.slice()); return; }
+    for (let i = start; i < arr.length; i++) { combo.push(arr[i]); rec(i + 1, combo); combo.pop(); }
+  }
+  rec(0, []);
+  return results;
+}
+function initCandidates(grid) {
+  const cands = new Array(81).fill(0);
+  for (let i = 0; i < 81; i++) {
+    if (grid[i] === 0) {
+      let mask = 0b111111111;
+      for (const p of PEERS[i]) if (grid[p] !== 0) mask &= ~(1 << (grid[p] - 1));
+      cands[i] = mask;
+    }
+  }
+  return cands;
+}
+function placeDigit(grid, cands, idx, d) {
+  grid[idx] = d; cands[idx] = 0;
+  const bit = 1 << (d - 1);
+  for (const p of PEERS[idx]) if (grid[p] === 0) cands[p] &= ~bit;
+}
+function applyElimination(cands, elimList) { elimList.forEach(({ cell, bit }) => { cands[cell] &= ~bit; }); }
+function findNakedSingle(grid, cands) {
+  for (let i = 0; i < 81; i++) if (grid[i] === 0 && bitCount(cands[i]) === 1) return { cell: i, digit: bitsOf(cands[i])[0] };
+  return null;
+}
+function findHiddenSingle(grid, cands) {
+  for (const unit of UNITS) {
+    for (let d = 1; d <= 9; d++) {
+      const bit = 1 << (d - 1);
+      let count = 0, foundCell = -1;
+      for (const idx of unit) if (grid[idx] === 0 && (cands[idx] & bit)) { count++; foundCell = idx; if (count > 1) break; }
+      if (count === 1) return { cell: foundCell, digit: d };
+    }
+  }
+  return null;
+}
+function findLockedCandidates(grid, cands) {
+  for (let bi = 0; bi < 9; bi++) {
+    const box = BOXES[bi];
+    for (let d = 1; d <= 9; d++) {
+      const bit = 1 << (d - 1);
+      const cellsWith = box.filter(idx => grid[idx] === 0 && (cands[idx] & bit));
+      if (cellsWith.length < 2) continue;
+      const rows = new Set(cellsWith.map(idx => Math.floor(idx / 9)));
+      const cols = new Set(cellsWith.map(idx => idx % 9));
+      if (rows.size === 1) {
+        const r = [...rows][0];
+        const elim = ROWS[r].filter(idx => !box.includes(idx) && grid[idx] === 0 && (cands[idx] & bit)).map(idx => ({ cell: idx, bit }));
+        if (elim.length) return { eliminate: elim };
+      }
+      if (cols.size === 1) {
+        const c = [...cols][0];
+        const elim = COLS[c].filter(idx => !box.includes(idx) && grid[idx] === 0 && (cands[idx] & bit)).map(idx => ({ cell: idx, bit }));
+        if (elim.length) return { eliminate: elim };
+      }
+    }
+  }
+  for (const unit of ROWS.concat(COLS)) {
+    for (let d = 1; d <= 9; d++) {
+      const bit = 1 << (d - 1);
+      const cellsWith = unit.filter(idx => grid[idx] === 0 && (cands[idx] & bit));
+      if (cellsWith.length < 2) continue;
+      const boxIds = new Set(cellsWith.map(idx => boxIndexOf(idx)));
+      if (boxIds.size === 1) {
+        const bIdx = [...boxIds][0];
+        const elim = BOXES[bIdx].filter(idx => !unit.includes(idx) && grid[idx] === 0 && (cands[idx] & bit)).map(idx => ({ cell: idx, bit }));
+        if (elim.length) return { eliminate: elim };
+      }
+    }
+  }
+  return null;
+}
+function findNakedSubset(grid, cands, size) {
+  for (const unit of UNITS) {
+    const emptyCells = unit.filter(idx => grid[idx] === 0);
+    const pool = emptyCells.filter(idx => bitCount(cands[idx]) >= 2 && bitCount(cands[idx]) <= size);
+    for (const combo of combinations(pool, size)) {
+      let unionMask = 0;
+      combo.forEach(idx => { unionMask |= cands[idx]; });
+      if (bitCount(unionMask) === size) {
+        const elim = [];
+        for (const idx of emptyCells) {
+          if (combo.includes(idx)) continue;
+          if (cands[idx] & unionMask) elim.push({ cell: idx, bit: cands[idx] & unionMask });
+        }
+        if (elim.length) return { eliminate: elim };
+      }
+    }
+  }
+  return null;
+}
+function findHiddenSubset(grid, cands, size) {
+  for (const unit of UNITS) {
+    const emptyCells = unit.filter(idx => grid[idx] === 0);
+    const digitCells = {};
+    for (let d = 1; d <= 9; d++) {
+      const bit = 1 << (d - 1);
+      digitCells[d] = emptyCells.filter(idx => cands[idx] & bit);
+    }
+    const digitsAvailable = Object.keys(digitCells).map(Number).filter(d => digitCells[d].length >= 1 && digitCells[d].length <= size);
+    for (const dCombo of combinations(digitsAvailable, size)) {
+      const cellUnion = new Set();
+      dCombo.forEach(d => digitCells[d].forEach(idx => cellUnion.add(idx)));
+      if (cellUnion.size === size) {
+        const mask = dCombo.reduce((m, d) => m | (1 << (d - 1)), 0);
+        const elim = [];
+        cellUnion.forEach(idx => { const extra = cands[idx] & ~mask; if (extra) elim.push({ cell: idx, bit: extra }); });
+        if (elim.length) return { eliminate: elim };
+      }
+    }
+  }
+  return null;
+}
+function findXWing(grid, cands) {
+  for (let d = 1; d <= 9; d++) {
+    const bit = 1 << (d - 1);
+    const rowCandCols = [];
+    for (let r = 0; r < 9; r++) {
+      const cols = [];
+      for (let c = 0; c < 9; c++) { const idx = r * 9 + c; if (grid[idx] === 0 && (cands[idx] & bit)) cols.push(c); }
+      rowCandCols.push(cols);
+    }
+    for (let r1 = 0; r1 < 9; r1++) {
+      if (rowCandCols[r1].length !== 2) continue;
+      for (let r2 = r1 + 1; r2 < 9; r2++) {
+        if (rowCandCols[r2].length !== 2) continue;
+        if (rowCandCols[r1][0] === rowCandCols[r2][0] && rowCandCols[r1][1] === rowCandCols[r2][1]) {
+          const [c1, c2] = rowCandCols[r1];
+          const elim = [];
+          for (let r = 0; r < 9; r++) {
+            if (r === r1 || r === r2) continue;
+            [c1, c2].forEach(c => { const idx = r * 9 + c; if (grid[idx] === 0 && (cands[idx] & bit)) elim.push({ cell: idx, bit }); });
+          }
+          if (elim.length) return { eliminate: elim };
+        }
+      }
+    }
+    const colCandRows = [];
+    for (let c = 0; c < 9; c++) {
+      const rows = [];
+      for (let r = 0; r < 9; r++) { const idx = r * 9 + c; if (grid[idx] === 0 && (cands[idx] & bit)) rows.push(r); }
+      colCandRows.push(rows);
+    }
+    for (let c1 = 0; c1 < 9; c1++) {
+      if (colCandRows[c1].length !== 2) continue;
+      for (let c2 = c1 + 1; c2 < 9; c2++) {
+        if (colCandRows[c2].length !== 2) continue;
+        if (colCandRows[c1][0] === colCandRows[c2][0] && colCandRows[c1][1] === colCandRows[c2][1]) {
+          const [r1, r2] = colCandRows[c1];
+          const elim = [];
+          for (let c = 0; c < 9; c++) {
+            if (c === c1 || c === c2) continue;
+            [r1, r2].forEach(r => { const idx = r * 9 + c; if (grid[idx] === 0 && (cands[idx] & bit)) elim.push({ cell: idx, bit }); });
+          }
+          if (elim.length) return { eliminate: elim };
+        }
+      }
+    }
+  }
+  return null;
+}
+function findXYWing(grid, cands) {
+  const bivalueCells = [];
+  for (let i = 0; i < 81; i++) if (grid[i] === 0 && bitCount(cands[i]) === 2) bivalueCells.push(i);
+  for (const pivot of bivalueCells) {
+    const pivotDigits = bitsOf(cands[pivot]);
+    const peerBivalues = PEERS[pivot].filter(p => bivalueCells.includes(p));
+    for (const p1 of peerBivalues) {
+      const d1 = bitsOf(cands[p1]);
+      const shared1 = d1.filter(d => pivotDigits.includes(d));
+      if (shared1.length !== 1) continue;
+      const other1 = d1.find(d => d !== shared1[0]);
+      for (const p2 of peerBivalues) {
+        if (p2 === p1) continue;
+        const d2 = bitsOf(cands[p2]);
+        const shared2 = d2.filter(d => pivotDigits.includes(d));
+        if (shared2.length !== 1 || shared2[0] === shared1[0]) continue;
+        const other2 = d2.find(d => d !== shared2[0]);
+        if (other1 !== other2) continue;
+        const zBit = 1 << (other1 - 1);
+        const commonPeers = PEERS[p1].filter(c => PEERS[p2].includes(c) && c !== pivot && grid[c] === 0 && (cands[c] & zBit));
+        if (commonPeers.length) return { eliminate: commonPeers.map(c => ({ cell: c, bit: zBit })) };
+      }
+    }
+  }
+  return null;
+}
+function gradeSudoku(puzzle) {
+  const grid = puzzle.slice();
+  const cands = initCandidates(grid);
+  let tier = GRADE.EASY;
+  let guard = 0;
+  let progress = true;
+  while (progress && guard < 1000) {
+    guard++;
+    progress = false;
+    let found = findNakedSingle(grid, cands) || findHiddenSingle(grid, cands);
+    if (found) { placeDigit(grid, cands, found.cell, found.digit); progress = true; continue; }
+    found = findLockedCandidates(grid, cands) || findNakedSubset(grid, cands, 2) || findHiddenSubset(grid, cands, 2) || findNakedSubset(grid, cands, 3) || findHiddenSubset(grid, cands, 3);
+    if (found) { applyElimination(cands, found.eliminate); tier = Math.max(tier, GRADE.MEDIUM); progress = true; continue; }
+    found = findXWing(grid, cands) || findXYWing(grid, cands);
+    if (found) { applyElimination(cands, found.eliminate); tier = Math.max(tier, GRADE.HARD); progress = true; continue; }
+  }
+  const solved = grid.every(v => v !== 0);
+  return { solved, tier: solved ? tier : null };
+}
+function countClues(puzzle) { return puzzle.filter(v => v !== 0).length; }
+
+/* ---- Tiered generation: carve to a clue-count target, then require the
+   grader confirm it actually needs that tier's techniques. Retries with
+   varied clue targets/seeds until a genuine match is found. ---- */
+const SUDOKU_TIER_CLUES = {
+  easy: [38, 42, 34, 46],
+  medium: [30, 32, 28, 34],
+  hard: [25, 23, 27, 21]
+};
+const SUDOKU_ACCEPT_TIERS = {
+  easy: [GRADE.EASY],
+  medium: [GRADE.MEDIUM],
+  hard: [GRADE.HARD, GRADE.MEDIUM]
+};
+const sudokuCache = new Map();
+function generateSudoku(dateStr, difficulty) {
+  const key = dateStr + ':' + difficulty;
+  if (sudokuCache.has(key)) return sudokuCache.get(key);
+  const clueOptions = SUDOKU_TIER_CLUES[difficulty] || SUDOKU_TIER_CLUES.medium;
+  const acceptTiers = SUDOKU_ACCEPT_TIERS[difficulty] || SUDOKU_ACCEPT_TIERS.medium;
+  let best = null, bestScore = -1;
+  const maxAttempts = 48;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const clueTarget = clueOptions[attempt % clueOptions.length];
+    const rng = rngFromString('sudoku:' + key + ':' + attempt);
+    const solved = generateSolvedSudoku(rng);
+    const puzzle = carveSudoku(solved, rng, clueTarget);
+    const graded = gradeSudoku(puzzle);
+    if (!graded.solved) continue;
+    if (acceptTiers.includes(graded.tier)) {
+      const data = { solved, puzzle, tier: graded.tier, clues: countClues(puzzle) };
+      sudokuCache.set(key, data);
+      return data;
+    }
+    const score = Math.abs(graded.tier - acceptTiers[0]) <= 1 ? 1 : 0;
+    if (score > bestScore) { bestScore = score; best = { solved, puzzle, tier: graded.tier, clues: countClues(puzzle) }; }
+  }
+  if (best) { sudokuCache.set(key, best); return best; }
+  const rng = rngFromString('sudoku:' + key + ':fallback');
+  const solved = generateSolvedSudoku(rng);
+  const puzzle = carveSudoku(solved, rng, clueOptions[0]);
+  const graded = gradeSudoku(puzzle);
+  const data = { solved, puzzle, tier: graded.tier || GRADE.EASY, clues: countClues(puzzle) };
+  sudokuCache.set(key, data);
+  return data;
+}
+function sudokuHasConflicts(grid) {
+  const bad = new Set();
+  for (let r = 0; r < 9; r++) {
+    const seen = {};
+    for (let c = 0; c < 9; c++) {
+      const v = grid[r * 9 + c]; if (!v) continue;
+      const idx = r * 9 + c;
+      if (seen[v] !== undefined) { bad.add(seen[v]); bad.add(idx); } else seen[v] = idx;
+    }
+  }
+  for (let c = 0; c < 9; c++) {
+    const seen = {};
+    for (let r = 0; r < 9; r++) {
+      const v = grid[r * 9 + c]; if (!v) continue;
+      const idx = r * 9 + c;
+      if (seen[v] !== undefined) { bad.add(seen[v]); bad.add(idx); } else seen[v] = idx;
+    }
+  }
+  for (let br = 0; br < 3; br++) for (let bc = 0; bc < 3; bc++) {
+    const seen = {};
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      const r = br * 3 + i, c = bc * 3 + j;
+      const v = grid[r * 9 + c]; if (!v) continue;
+      const idx = r * 9 + c;
+      if (seen[v] !== undefined) { bad.add(seen[v]); bad.add(idx); } else seen[v] = idx;
+    }
+  }
+  return bad;
+}
+
+/* =========================================================
+   PIPS ENGINE
+   ========================================================= */
+function pipsNeighbors(key) {
+  const [r, c] = key.split(',').map(Number);
+  return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].map(([rr, cc]) => rr + ',' + cc);
+}
+function generateBoardShape(rng, targetCells) {
+  const cells = new Set(['0,0']);
+  let guard = 0;
+  while (cells.size < targetCells && guard < 4000) {
+    guard++;
+    const arr = Array.from(cells);
+    const base = pickOne(rng, arr);
+    const neigh = shuffle(rng, pipsNeighbors(base));
+    for (const n of neigh) {
+      if (!cells.has(n)) { cells.add(n); break; }
+    }
+  }
+  return cells;
+}
+function computeMatching(cellSet, rng) {
+  const cellList = Array.from(cellSet);
+  const used = new Set();
+  const pairs = [];
+  function freeNeighbors(key) {
+    return pipsNeighbors(key).filter(n => cellSet.has(n) && !used.has(n));
+  }
+  function backtrack(depth) {
+    if (depth > cellList.length * 2) return false;
+    let target = null, opts = null;
+    for (const c of cellList) {
+      if (used.has(c)) continue;
+      const o = freeNeighbors(c);
+      if (target === null || o.length < opts.length) { target = c; opts = o; }
+      if (opts.length === 0) break;
+    }
+    if (target === null) return true;
+    if (opts.length === 0) return false;
+    for (const n of shuffle(rng, opts)) {
+      used.add(target); used.add(n); pairs.push([target, n]);
+      if (backtrack(depth + 1)) return true;
+      pairs.pop(); used.delete(target); used.delete(n);
+    }
+    return false;
+  }
+  return backtrack(0) ? pairs : null;
+}
+function fullDominoSet() {
+  const set = [];
+  for (let i = 0; i <= 6; i++) for (let j = i; j <= 6; j++) set.push([i, j]);
+  return set;
+}
+function assignDominoes(pairs, rng) {
+  const chosen = shuffle(rng, fullDominoSet()).slice(0, pairs.length);
+  return pairs.map((cellPair, idx) => {
+    const [a, b] = chosen[idx];
+    const flip = rng() < 0.5;
+    return { cells: cellPair, values: flip ? [b, a] : [a, b] };
+  });
+}
+function generateRegions(cellSet, rng, sizeRange) {
+  const [minSize, maxSize] = sizeRange || [2, 4];
+  const cellList = shuffle(rng, Array.from(cellSet));
+  const assigned = new Set();
+  const regions = [];
+  function freeNeighbors(key, excludeSet) {
+    return pipsNeighbors(key).filter(n => cellSet.has(n) && !excludeSet.has(n));
+  }
+  for (const start of cellList) {
+    if (assigned.has(start)) continue;
+    const targetSize = minSize + Math.floor(rng() * (maxSize - minSize + 1));
+    const region = [start];
+    assigned.add(start);
+    let frontier = freeNeighbors(start, assigned);
+    while (region.length < targetSize && frontier.length > 0) {
+      const next = pickOne(rng, frontier);
+      region.push(next); assigned.add(next);
+      frontier = frontier.filter(n => n !== next);
+      for (const m of freeNeighbors(next, assigned)) if (!frontier.includes(m)) frontier.push(m);
+    }
+    regions.push(region);
+  }
+  for (let i = regions.length - 1; i >= 0; i--) {
+    if (regions[i].length === 1) {
+      const cell = regions[i][0];
+      const neigh = pipsNeighbors(cell).filter(n => cellSet.has(n));
+      for (const n of neigh) {
+        const idx = regions.findIndex(r => r.includes(n));
+        if (idx !== -1 && idx !== i) { regions[idx].push(cell); regions.splice(i, 1); break; }
+      }
+    }
+  }
+  return regions;
+}
+function assignConstraints(regions, cellValue, rng, bias) {
+  const { equalP, diffP } = bias || { equalP: 0.25, diffP: 0.5 };
+  return regions.map(region => {
+    const vals = region.map(c => cellValue[c]);
+    const allEqual = vals.every(v => v === vals[0]);
+    const allDiff = new Set(vals).size === vals.length;
+    const sum = vals.reduce((a, b) => a + b, 0);
+    let type = 'sum';
+    const roll = rng();
+    if (region.length > 1 && allEqual && roll < equalP) type = 'equal';
+    else if (region.length > 1 && allDiff && roll < diffP) type = 'different';
+    const sorted = region.slice().sort((a, b) => {
+      const [ar, ac] = a.split(',').map(Number), [br, bc] = b.split(',').map(Number);
+      return ar - br || ac - bc;
+    });
+    return { cells: region, type, target: sum, anchor: sorted[0] };
+  });
+}
+/* Pips has no formal move-count solver the way Sudoku does, so its three
+   tiers are calibrated structurally: fewer dominoes and tighter, smaller-region
+   sum clues make Easy fast and near-deterministic; more dominoes, bigger
+   regions, and more equal/different clues (which narrow things down less per
+   clue) make Hard require real cross-referencing. */
+const PIPS_TIER_CONFIG = {
+  easy: { cells: 8, regionRange: [2, 2], bias: { equalP: 0.06, diffP: 0.12 } },
+  medium: { cells: 14, regionRange: [2, 3], bias: { equalP: 0.22, diffP: 0.45 } },
+  hard: { cells: 24, regionRange: [3, 4], bias: { equalP: 0.4, diffP: 0.75 } }
+};
+const pipsCache = new Map();
+function generatePips(dateStr, difficulty) {
+  const key = dateStr + ':' + difficulty;
+  if (pipsCache.has(key)) return pipsCache.get(key);
+  const config = PIPS_TIER_CONFIG[difficulty] || PIPS_TIER_CONFIG.medium;
+  let result = null;
+  for (let attempt = 0; attempt < 120 && !result; attempt++) {
+    const rng = rngFromString('pips:' + key + ':' + attempt);
+    const cellSet = generateBoardShape(rng, config.cells);
+    const pairs = computeMatching(cellSet, rng);
+    if (!pairs) continue;
+    const dominoes = assignDominoes(pairs, rng);
+    const cellValue = {};
+    dominoes.forEach(d => d.cells.forEach((c, i) => { cellValue[c] = d.values[i]; }));
+    const regions = generateRegions(cellSet, rng, config.regionRange);
+    const constraints = assignConstraints(regions, cellValue, rng, config.bias);
+    const trayOrder = shuffle(rng, dominoes.map((d, i) => i));
+    const tray = trayOrder.map(i => dominoes[i].values.slice());
+    const solutionPlacement = {};
+    trayOrder.forEach((domIdx, trayPos) => { solutionPlacement[trayPos] = dominoes[domIdx]; });
+    let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
+    for (const key2 of cellSet) {
+      const [r, c] = key2.split(',').map(Number);
+      minR = Math.min(minR, r); maxR = Math.max(maxR, r);
+      minC = Math.min(minC, c); maxC = Math.max(maxC, c);
+    }
+    result = { cells: Array.from(cellSet), constraints, tray, solutionPlacement, bounds: { minR, maxR, minC, maxC } };
+  }
+  if (!result) throw new Error('Pips generation failed for ' + key);
+  pipsCache.set(key, result);
+  return result;
+}
+const DOT_PATTERNS = {
+  0: [],
+  1: [[1, 1]],
+  2: [[0, 0], [2, 2]],
+  3: [[0, 0], [1, 1], [2, 2]],
+  4: [[0, 0], [0, 2], [2, 0], [2, 2]],
+  5: [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]],
+  6: [[0, 0], [1, 0], [2, 0], [0, 2], [1, 2], [2, 2]]
+};
+function buildDotFace(value, cls) {
+  const face = el('div', { class: cls || 'domino-face' });
+  const on = new Set((DOT_PATTERNS[value] || []).map(([r, c]) => r * 3 + c));
+  for (let i = 0; i < 9; i++) face.appendChild(el('div', { class: 'dot' + (on.has(i) ? ' on' : '') }));
+  return face;
+}
+/* Solid, saturated per-region colors: used at full strength for the dashed
+   cage border, and at low alpha (see hexToRgba) for the cell fill, so the
+   fill reads as a translucent tint rather than a solid block. */
+const REGION_PALETTE_LIGHT = ['#FFCF56', '#F2637E', '#3FCDA8', '#4C9BD1', '#B98DEA', '#FFA23F', '#5FCBEA', '#F14FA0', '#7FE0C8', '#FFB199', '#B9E36D', '#C9A6F2'];
+const REGION_PALETTE_DARK = ['#FFD666', '#FF8FA3', '#5BE3C4', '#6FB8F0', '#CBA6F5', '#FFB067', '#7FE0F5', '#FF77B8', '#8FF0D6', '#FFC2B0', '#D2F08A', '#DAC0F7'];
+function hexToRgba(hex, alpha) {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.substring(0, 2), 16), g = parseInt(h.substring(2, 4), 16), b = parseInt(h.substring(4, 6), 16);
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+}
+
+/* =========================================================
+   APP STATE
+   ========================================================= */
+const state = {
+  activeDate: todayStr(),
+  activeTab: 'sudoku',
+  sudokuDifficulty: getPrefDifficulty('sudoku'),
+  pipsDifficulty: getPrefDifficulty('pips'),
+  sudoku: null,
+  pips: null,
+  timerHandle: null
+};
+
+/* =========================================================
+   SUDOKU UI
+   ========================================================= */
+function loadSudoku(dateStr, difficulty) {
+  difficulty = difficulty || state.sudokuDifficulty;
+  state.sudokuDifficulty = difficulty;
+  const data = generateSudoku(dateStr, difficulty);
+  const score = getScore('sudoku', dateStr, difficulty);
+  const s = { date: dateStr, difficulty, data, selected: null, notesMode: false, solved: !!score, startTime: null };
+  if (score) {
+    s.grid = data.solved.slice();
+    s.notes = Array.from({ length: 81 }, () => new Set());
+    s.finalSeconds = score.seconds;
+  } else {
+    const prog = loadProgress('sudoku', dateStr, difficulty);
+    if (prog) {
+      s.grid = prog.grid.slice();
+      s.notes = prog.notes.map(arr => new Set(arr));
+      s.startTime = prog.startTime;
+    } else {
+      s.grid = data.puzzle.slice();
+      s.notes = Array.from({ length: 81 }, () => new Set());
+      s.startTime = null;
+    }
+  }
+  state.sudoku = s;
+  renderDifficultySelect('sudokuDifficultySelect', 'sudoku', difficulty, dateStr);
+  renderSudokuBoard();
+  updateSudokuStatus();
+}
+function sudokuSaveProgress() {
+  const s = state.sudoku;
+  if (!s || s.solved) return;
+  saveProgress('sudoku', s.date, s.difficulty, {
+    grid: s.grid,
+    notes: s.notes.map(set => Array.from(set)),
+    startTime: s.startTime
+  });
+}
+function renderSudokuBoard() {
+  const board = document.getElementById('sudokuBoard');
+  board.innerHTML = '';
+  const s = state.sudoku;
+  const conflicts = sudokuHasConflicts(s.grid);
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const idx = r * 9 + c;
+      const isClue = s.data.puzzle[idx] !== 0;
+      const cls = ['sudoku-cell'];
+      if (isClue || s.solved) cls.push('clue'); else if (s.grid[idx]) cls.push('entry');
+      if (c % 3 === 2 && c !== 8) cls.push('box-right');
+      if (r % 3 === 2 && r !== 8) cls.push('box-bottom');
+      if (s.solved) cls.push('readonly');
+      if (s.selected === idx) cls.push('selected');
+      else if (s.selected !== null) {
+        const sr = Math.floor(s.selected / 9), sc = s.selected % 9;
+        const sameBox = Math.floor(sr / 3) === Math.floor(r / 3) && Math.floor(sc / 3) === Math.floor(c / 3);
+        if (sr === r || sc === c || sameBox) cls.push('peer');
+        if (s.grid[s.selected] && s.grid[s.selected] === s.grid[idx]) cls.push('same-value');
+      }
+      if (conflicts.has(idx)) cls.push('conflict');
+      const cell = el('div', { class: cls.join(' ') });
+      if (s.grid[idx]) {
+        cell.textContent = String(s.grid[idx]);
+      } else if (s.notes[idx].size) {
+        const notesEl = el('div', { class: 'sudoku-notes' });
+        for (let n = 1; n <= 9; n++) notesEl.appendChild(el('span', { text: s.notes[idx].has(n) ? String(n) : '' }));
+        cell.appendChild(notesEl);
+      }
+      cell.addEventListener('click', () => selectSudokuCell(idx));
+      board.appendChild(cell);
+    }
+  }
+  renderNumpadState();
+}
+function sudokuDigitComplete(grid, d) {
+  let count = 0;
+  for (let i = 0; i < 81; i++) if (grid[i] === d) count++;
+  if (count !== 9) return false;
+  const conflicts = sudokuHasConflicts(grid);
+  for (let i = 0; i < 81; i++) if (grid[i] === d && conflicts.has(i)) return false;
+  return true;
+}
+function renderNumpadState() {
+  const s = state.sudoku;
+  if (!s) return;
+  const numpad = document.getElementById('sudokuNumpad');
+  numpad.querySelectorAll('button').forEach(btn => {
+    const d = Number(btn.dataset.digit);
+    const complete = sudokuDigitComplete(s.grid, d);
+    btn.classList.toggle('complete', complete);
+    btn.disabled = complete;
+  });
+}
+function selectSudokuCell(idx) {
+  if (state.sudoku.solved) return;
+  state.sudoku.selected = idx;
+  renderSudokuBoard();
+}
+function sudokuInputDigit(v) {
+  const s = state.sudoku;
+  if (s.solved || s.selected === null) return;
+  const idx = s.selected;
+  if (s.data.puzzle[idx] !== 0) return;
+  if (!s.notesMode && v !== 0 && s.grid[idx] !== v && sudokuDigitComplete(s.grid, v)) return;
+  if (!s.startTime) { s.startTime = Date.now(); startTimerLoop(); }
+  if (s.notesMode && v !== 0) {
+    if (s.notes[idx].has(v)) s.notes[idx].delete(v); else s.notes[idx].add(v);
+  } else {
+    s.grid[idx] = v;
+    if (v !== 0) s.notes[idx].clear();
+  }
+  sudokuSaveProgress();
+  renderSudokuBoard();
+  checkSudokuCompletion();
+}
+function checkSudokuCompletion() {
+  const s = state.sudoku;
+  if (s.solved) return;
+  const full = s.grid.every(v => v !== 0);
+  if (!full) { updateSudokuStatus(); return; }
+  const conflicts = sudokuHasConflicts(s.grid);
+  if (conflicts.size > 0) { updateSudokuStatus(); return; }
+  s.solved = true;
+  const seconds = (Date.now() - s.startTime) / 1000;
+  const prevBest = bestTime('sudoku', s.difficulty);
+  recordScore('sudoku', s.date, s.difficulty, seconds);
+  s.finalSeconds = seconds;
+  stopTimerLoopIfIdle();
+  renderSudokuBoard();
+  updateSudokuStatus();
+  refreshDaystrip();
+  showCompletionModal('sudoku', s.difficulty, seconds, prevBest !== null && seconds < prevBest);
+}
+function updateSudokuStatus() {
+  const s = state.sudoku;
+  const statusEl = document.getElementById('sudokuStatus');
+  const timerEl = document.getElementById('sudokuTimer');
+  if (s.solved) {
+    statusEl.textContent = 'Solved';
+    statusEl.classList.add('solved');
+    timerEl.textContent = formatTime(s.finalSeconds);
+  } else {
+    statusEl.textContent = s.startTime ? '' : 'Select a cell to begin';
+    statusEl.classList.remove('solved');
+    timerEl.textContent = s.startTime ? formatTime((Date.now() - s.startTime) / 1000) : '00:00';
+  }
+}
+
+/* =========================================================
+   PIPS UI
+   ========================================================= */
+/* Rotation model: a domino tile physically rotating 90° clockwise each tap.
+   0deg/180deg are horizontal, 90deg/270deg are vertical; every 180deg the
+   value order flips (matches how a real rigid 1x2 tile behaves). `dr,dc` is
+   the offset from the anchor cell (wherever you drop/click) to the tile's
+   second cell; `order` says which tray value lands on the anchor vs. the
+   offset cell. */
+function pipsTileShape(rotation) {
+  switch (((rotation % 4) + 4) % 4) {
+    case 0: return { dr: 0, dc: 1, order: [0, 1], vertical: false };
+    case 1: return { dr: 1, dc: 0, order: [0, 1], vertical: true };
+    case 2: return { dr: 0, dc: 1, order: [1, 0], vertical: false };
+    default: return { dr: 1, dc: 0, order: [1, 0], vertical: true };
+  }
+}
+function loadPips(dateStr, difficulty) {
+  difficulty = difficulty || state.pipsDifficulty;
+  state.pipsDifficulty = difficulty;
+  const data = generatePips(dateStr, difficulty);
+  const score = getScore('pips', dateStr, difficulty);
+  const p = { date: dateStr, difficulty, data, solved: !!score, startTime: null, selectedTray: null, selectedSource: null, rotation: 0, dragging: null };
+  if (score) {
+    p.finalSeconds = score.seconds;
+    p.cellOccupant = {};
+    p.placed = {};
+    Object.keys(data.solutionPlacement).forEach(k => {
+      const d = data.solutionPlacement[k];
+      p.placed[k] = d;
+      d.cells.forEach((c, i) => { p.cellOccupant[c] = { trayIdx: Number(k), value: d.values[i] }; });
+    });
+    p.trayUsed = new Set(data.tray.map((_, i) => i));
+  } else {
+    const prog = loadProgress('pips', dateStr, difficulty);
+    p.cellOccupant = {};
+    p.placed = {};
+    p.trayUsed = new Set();
+    if (prog) {
+      p.startTime = prog.startTime;
+      Object.keys(prog.placed).forEach(k => {
+        const d = prog.placed[k];
+        p.placed[k] = d;
+        p.trayUsed.add(Number(k));
+        d.cells.forEach((c, i) => { p.cellOccupant[c] = { trayIdx: Number(k), value: d.values[i] }; });
+      });
+    }
+  }
+  state.pips = p;
+  renderDifficultySelect('pipsDifficultySelect', 'pips', difficulty, dateStr);
+  renderPipsBoard();
+  renderPipsTray();
+  updatePipsStatus();
+}
+function pipsSaveProgress() {
+  const p = state.pips;
+  if (!p || p.solved) return;
+  saveProgress('pips', p.date, p.difficulty, { placed: p.placed, startTime: p.startTime });
+}
+function pipsCellValueMap() {
+  const p = state.pips;
+  const map = {};
+  Object.keys(p.cellOccupant).forEach(c => { map[c] = p.cellOccupant[c].value; });
+  return map;
+}
+function pipsRegionStatus(constraint) {
+  const valueMap = pipsCellValueMap();
+  const vals = constraint.cells.map(c => valueMap[c]);
+  if (vals.some(v => v === undefined)) return 'incomplete';
+  if (constraint.type === 'sum') return vals.reduce((a, b) => a + b, 0) === constraint.target ? 'ok' : 'bad';
+  if (constraint.type === 'equal') return vals.every(v => v === vals[0]) ? 'ok' : 'bad';
+  if (constraint.type === 'different') return new Set(vals).size === vals.length ? 'ok' : 'bad';
+  return 'ok';
+}
+function constraintLabel(constraint) {
+  if (constraint.type === 'equal') return '=';
+  if (constraint.type === 'different') return '≠';
+  return String(constraint.target);
+}
+function renderPipsBoard() {
+  const p = state.pips;
+  const { bounds, cells, constraints } = p.data;
+  const cellSet = new Set(cells);
+  const regionOf = {};
+  constraints.forEach((cons, i) => cons.cells.forEach(c => { regionOf[c] = i; }));
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+    (!document.documentElement.hasAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const palette = isDark ? REGION_PALETTE_DARK : REGION_PALETTE_LIGHT;
+  const fillAlpha = isDark ? 0.30 : 0.22;
+  const width = bounds.maxC - bounds.minC + 1;
+  const board = document.getElementById('pipsBoard');
+  board.innerHTML = '';
+  board.style.gridTemplateColumns = 'repeat(' + width + ', 1fr)';
+  const maxCellPx = 78, gapPx = 3;
+  board.style.width = '100%';
+  board.style.maxWidth = (width * maxCellPx + (width - 1) * gapPx) + 'px';
+  for (let r = bounds.minR; r <= bounds.maxR; r++) {
+    for (let c = bounds.minC; c <= bounds.maxC; c++) {
+      const key = r + ',' + c;
+      if (!cellSet.has(key)) {
+        board.appendChild(el('div', { class: 'pips-cell empty-slot' }));
+        continue;
+      }
+      const regionIdx = regionOf[key];
+      const cons = constraints[regionIdx];
+      const status = pipsRegionStatus(cons);
+      const regionColor = palette[regionIdx % palette.length];
+      const cls = ['pips-cell'];
+      const sideDirs = [['top', -1, 0], ['right', 0, 1], ['bottom', 1, 0], ['left', 0, -1]];
+      const borderRules = sideDirs.map(([side, dr, dc]) => {
+        const nKey = (r + dr) + ',' + (c + dc);
+        const isBoundary = !cellSet.has(nKey) || regionOf[nKey] !== regionIdx;
+        return 'border-' + side + ':2px dashed ' + (isBoundary ? regionColor : 'transparent') + ';';
+      });
+      const occ = p.cellOccupant[key];
+      if (occ) cls.push('occupied');
+      if (status === 'ok') cls.push('region-status-ok');
+      if (status === 'bad') cls.push('region-status-bad');
+      if (occ && p.selectedSource === 'board' && p.selectedTray === occ.trayIdx) cls.push('tile-selected');
+      const style = 'background:' + hexToRgba(regionColor, fillAlpha) + ';' + borderRules.join('');
+      const cellEl = el('div', { class: cls.join(' '), style, 'data-cell': key });
+      if (occ) cellEl.appendChild(buildDotFace(occ.value));
+      if (cons.anchor === key) cellEl.appendChild(el('span', { class: 'constraint-label', text: constraintLabel(cons), style: 'border-color:' + regionColor + ';' }));
+      cellEl.addEventListener('pointerdown', (e) => onCellPointerDown(e, key));
+      board.appendChild(cellEl);
+    }
+  }
+}
+function renderPipsTray() {
+  const p = state.pips;
+  const tray = document.getElementById('pipsTray');
+  tray.innerHTML = '';
+  p.data.tray.forEach((values, i) => {
+    const used = p.trayUsed.has(i);
+    const selected = p.selectedTray === i && p.selectedSource === 'tray';
+    const cls = ['domino-tile'];
+    if (used) cls.push('used');
+    if (selected) cls.push('selected');
+    if (p.dragging && p.dragging.source === 'tray' && p.dragging.trayIdx === i) cls.push('dragging');
+    const shape = selected ? pipsTileShape(p.rotation) : pipsTileShape(0);
+    if (shape.vertical) cls.push('vertical');
+    const v0 = values[shape.order[0]], v1 = values[shape.order[1]];
+    const tile = el('div', { class: cls.join(' ') }, [
+      buildDotFace(v0, 'domino-face domino-half'),
+      buildDotFace(v1, 'domino-face domino-half')
+    ]);
+    if (!used && !p.solved) tile.addEventListener('pointerdown', (e) => onTrayPointerDown(e, i));
+    const slot = el('div', { class: 'domino-slot' }, [tile]);
+    tray.appendChild(slot);
+  });
+}
+function onTrayTap(i) {
+  const p = state.pips;
+  if (p.solved || p.trayUsed.has(i)) return;
+  if (p.selectedTray === i && p.selectedSource === 'tray') p.rotation = (p.rotation + 1) % 4;
+  else { p.selectedTray = i; p.selectedSource = 'tray'; p.rotation = 0; }
+  renderPipsTray();
+  renderPipsBoard();
+}
+/* Clockwise compass directions, used only for pivoting an already-placed
+   tile around its fixed anchor cell (cells[0]): the anchor's cell and value
+   stay put, and the second cell swings right -> down -> left -> up -> right
+   through the anchor's free neighbors. Unlike tray rotation (which has no
+   fixed anchor yet), this is the natural "rotate in place" for a tile
+   that's already pinned to the board. */
+const PIVOT_DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+function rotatePlacedTileInPlace(trayIdx) {
+  const p = state.pips;
+  const info = p.placed[trayIdx];
+  const [anchorKey, secondKey] = info.cells;
+  const [r0, c0] = anchorKey.split(',').map(Number);
+  const [r1, c1] = secondKey.split(',').map(Number);
+  const curDr = r1 - r0, curDc = c1 - c0;
+  const curDirIdx = PIVOT_DIRS.findIndex(([dr, dc]) => dr === curDr && dc === curDc);
+  const cellSet = new Set(p.data.cells);
+  delete p.cellOccupant[anchorKey];
+  delete p.cellOccupant[secondKey];
+  for (let step = 1; step <= 4; step++) {
+    const [dr, dc] = PIVOT_DIRS[(curDirIdx + step) % 4];
+    const candidate = (r0 + dr) + ',' + (c0 + dc);
+    if (cellSet.has(candidate) && !p.cellOccupant[candidate]) {
+      p.placed[trayIdx] = { cells: [anchorKey, candidate], values: info.values };
+      p.cellOccupant[anchorKey] = { trayIdx, value: info.values[0] };
+      p.cellOccupant[candidate] = { trayIdx, value: info.values[1] };
+      pipsSaveProgress();
+      return true;
+    }
+  }
+  p.placed[trayIdx] = info;
+  p.cellOccupant[anchorKey] = { trayIdx, value: info.values[0] };
+  p.cellOccupant[secondKey] = { trayIdx, value: info.values[1] };
+  return false;
+}
+function onBoardTileTap(trayIdx) {
+  const p = state.pips;
+  let changed = false;
+  if (p.selectedTray === trayIdx && p.selectedSource === 'board') {
+    changed = rotatePlacedTileInPlace(trayIdx);
+  } else {
+    p.selectedTray = trayIdx;
+    p.selectedSource = 'board';
+    p.rotation = 0;
+  }
+  renderPipsBoard();
+  renderPipsTray();
+  if (changed) checkPipsCompletion();
+}
+function placePipsDomino(trayIdx, anchorKey, secondKey, v0, v1) {
+  const p = state.pips;
+  if (!p.startTime) { p.startTime = Date.now(); startTimerLoop(); }
+  p.placed[trayIdx] = { cells: [anchorKey, secondKey], values: [v0, v1] };
+  p.cellOccupant[anchorKey] = { trayIdx, value: v0 };
+  p.cellOccupant[secondKey] = { trayIdx, value: v1 };
+  p.trayUsed.add(trayIdx);
+  p.selectedTray = null;
+  p.selectedSource = null;
+  p.rotation = 0;
+  p.lastPlacedAt = Date.now();
+  pipsSaveProgress();
+  renderPipsBoard();
+  renderPipsTray();
+  updatePipsStatus();
+  checkPipsCompletion();
+}
+function pipsValidTarget(anchorKey, shape) {
+  const [r, c] = anchorKey.split(',').map(Number);
+  const secondKey = (r + shape.dr) + ',' + (c + shape.dc);
+  const cellSet = new Set(state.pips.data.cells);
+  const valid = cellSet.has(anchorKey) && cellSet.has(secondKey) && !state.pips.cellOccupant[anchorKey] && !state.pips.cellOccupant[secondKey];
+  return { secondKey, valid };
+}
+/* Lifts a placed tile off the board (clearing its old cells) so it can be
+   validated against a new spot or dropped back; never rendered mid-flight,
+   only the before/after states ever reach the screen. */
+function pickUpBoardTile(trayIdx) {
+  const p = state.pips;
+  const info = p.placed[trayIdx];
+  const origCells = info.cells.slice();
+  const origValues = info.values.slice();
+  origCells.forEach(c => delete p.cellOccupant[c]);
+  delete p.placed[trayIdx];
+  const [r0, c0] = origCells[0].split(',').map(Number);
+  const [r1, c1] = origCells[1].split(',').map(Number);
+  return { origCells, origValues, shape: { dr: r1 - r0, dc: c1 - c0, vertical: r1 !== r0 } };
+}
+function restoreBoardTile(trayIdx, picked) {
+  const p = state.pips;
+  const [c1, c2] = picked.origCells;
+  p.placed[trayIdx] = { cells: [c1, c2], values: picked.origValues };
+  p.cellOccupant[c1] = { trayIdx, value: picked.origValues[0] };
+  p.cellOccupant[c2] = { trayIdx, value: picked.origValues[1] };
+}
+
+/* ---- Board interaction: pointerdown on a placed tile either selects it in
+   place (tap) or, if it was already selected, picks it up to relocate
+   (drag). Pointerdown on an empty cell places the currently-selected tray
+   tile there directly, no drag required. ---- */
+function onCellPointerDown(e, key) {
+  const p = state.pips;
+  if (p.solved) return;
+  const occ = p.cellOccupant[key];
+  if (occ) {
+    e.preventDefault();
+    const trayIdx = occ.trayIdx;
+    const startX = e.clientX, startY = e.clientY;
+    const wasSelected = p.selectedTray === trayIdx && p.selectedSource === 'board';
+    let moved = false, dragStarted = false;
+    function onMove(ev) {
+      const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+      if (moved && wasSelected && !dragStarted) { dragStarted = true; startBoardDrag(trayIdx, ev); }
+      if (dragStarted) updatePipsDrag(ev);
+    }
+    function onUp(ev) {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onUp);
+      if (dragStarted) endPipsDrag();
+      else onBoardTileTap(trayIdx);
+    }
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
+    return;
+  }
+  if (p.lastPlacedAt && Date.now() - p.lastPlacedAt < 300) return;
+  if (p.selectedTray === null) return;
+  if (p.selectedSource === 'board') {
+    const trayIdx = p.selectedTray;
+    const picked = pickUpBoardTile(trayIdx);
+    const { secondKey, valid } = pipsValidTarget(key, picked.shape);
+    if (!valid) { restoreBoardTile(trayIdx, picked); return; }
+    placePipsDomino(trayIdx, key, secondKey, picked.origValues[0], picked.origValues[1]);
+    return;
+  }
+  const shape = pipsTileShape(p.rotation);
+  const { secondKey, valid } = pipsValidTarget(key, shape);
+  if (!valid) return;
+  const values = p.data.tray[p.selectedTray];
+  placePipsDomino(p.selectedTray, key, secondKey, values[shape.order[0]], values[shape.order[1]]);
+}
+
+/* ---- Drag to place / relocate: pointerdown on an already-selected tile
+   starts a drag once the pointer moves past a small threshold; otherwise
+   the release is treated as a tap (select / rotate / deselect). ---- */
+function onTrayPointerDown(e, i) {
+  const p = state.pips;
+  if (p.solved || p.trayUsed.has(i)) return;
+  e.preventDefault();
+  const startX = e.clientX, startY = e.clientY;
+  const wasSelected = p.selectedTray === i && p.selectedSource === 'tray';
+  let moved = false, dragStarted = false;
+  function onMove(ev) {
+    const dx = ev.clientX - startX, dy = ev.clientY - startY;
+    if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+    if (moved && wasSelected && !dragStarted) { dragStarted = true; startPipsDrag(i, ev); }
+    if (dragStarted) updatePipsDrag(ev);
+  }
+  function onUp(ev) {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onUp);
+    if (dragStarted) endPipsDrag();
+    else onTrayTap(i);
+  }
+  document.addEventListener('pointermove', onMove);
+  document.addEventListener('pointerup', onUp);
+  document.addEventListener('pointercancel', onUp);
+}
+function buildDragGhost(v0, v1, vertical) {
+  return el('div', { class: 'domino-ghost' + (vertical ? ' vertical' : '') }, [
+    buildDotFace(v0, 'domino-face domino-half'),
+    buildDotFace(v1, 'domino-face domino-half')
+  ]);
+}
+function startPipsDrag(i, ev) {
+  const p = state.pips;
+  const shape = pipsTileShape(p.rotation);
+  const values = p.data.tray[i];
+  const v0 = values[shape.order[0]], v1 = values[shape.order[1]];
+  const ghost = buildDragGhost(v0, v1, shape.vertical);
+  document.body.appendChild(ghost);
+  ghost.style.left = ev.clientX + 'px';
+  ghost.style.top = ev.clientY + 'px';
+  p.dragging = { source: 'tray', trayIdx: i, shape, v0, v1, targetAnchor: null, targetSecond: null, valid: false, ghost };
+  renderPipsTray();
+}
+function startBoardDrag(trayIdx, ev) {
+  const p = state.pips;
+  const picked = pickUpBoardTile(trayIdx);
+  const ghost = buildDragGhost(picked.origValues[0], picked.origValues[1], picked.shape.vertical);
+  document.body.appendChild(ghost);
+  ghost.style.left = ev.clientX + 'px';
+  ghost.style.top = ev.clientY + 'px';
+  p.dragging = { source: 'board', trayIdx, origCells: picked.origCells, origValues: picked.origValues, shape: picked.shape, v0: picked.origValues[0], v1: picked.origValues[1], targetAnchor: null, targetSecond: null, valid: false, ghost };
+  renderPipsBoard();
+  renderPipsTray();
+}
+function updatePipsDrag(ev) {
+  const p = state.pips;
+  if (!p.dragging) return;
+  p.dragging.ghost.style.left = ev.clientX + 'px';
+  p.dragging.ghost.style.top = ev.clientY + 'px';
+  const trayEl = document.getElementById('pipsTray');
+  const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+  const cellEl = hit && hit.closest ? hit.closest('.pips-cell[data-cell]') : null;
+  const anchor = cellEl ? cellEl.dataset.cell : null;
+  const overTray = !anchor && hit && hit.closest && hit.closest('#pipsTray');
+  clearDragHighlights();
+  if (overTray && p.dragging.source === 'board') {
+    p.dragging.targetAnchor = null;
+    p.dragging.valid = 'remove';
+    trayEl.classList.add('drop-remove-hint');
+    return;
+  }
+  trayEl.classList.remove('drop-remove-hint');
+  if (!anchor) { p.dragging.targetAnchor = null; p.dragging.valid = false; return; }
+  const { secondKey, valid } = pipsValidTarget(anchor, p.dragging.shape);
+  p.dragging.targetAnchor = anchor;
+  p.dragging.targetSecond = secondKey;
+  p.dragging.valid = valid;
+  highlightDragTarget(anchor, secondKey, valid);
+}
+function highlightDragTarget(anchorKey, secondKey, valid) {
+  const cls = valid ? 'drag-target-valid' : 'drag-target-invalid';
+  [anchorKey, secondKey].forEach(k => {
+    const cellEl = document.querySelector('.pips-cell[data-cell="' + k + '"]');
+    if (cellEl) cellEl.classList.add(cls);
+  });
+}
+function clearDragHighlights() {
+  document.querySelectorAll('.pips-cell.drag-target-valid, .pips-cell.drag-target-invalid').forEach(cellEl => {
+    cellEl.classList.remove('drag-target-valid', 'drag-target-invalid');
+  });
+}
+function endPipsDrag() {
+  const p = state.pips;
+  const drag = p.dragging;
+  if (!drag) return;
+  drag.ghost.remove();
+  clearDragHighlights();
+  const trayEl = document.getElementById('pipsTray');
+  trayEl.classList.remove('drop-remove-hint');
+  p.dragging = null;
+  if (drag.valid === 'remove') {
+    p.trayUsed.delete(drag.trayIdx);
+    p.selectedTray = null;
+    p.selectedSource = null;
+    pipsSaveProgress();
+    renderPipsBoard();
+    renderPipsTray();
+    updatePipsStatus();
+    return;
+  }
+  if (drag.valid) {
+    placePipsDomino(drag.trayIdx, drag.targetAnchor, drag.targetSecond, drag.v0, drag.v1);
+  } else if (drag.source === 'board') {
+    restoreBoardTile(drag.trayIdx, { origCells: drag.origCells, origValues: drag.origValues });
+    renderPipsBoard();
+    renderPipsTray();
+  } else {
+    renderPipsTray();
+  }
+}
+function checkPipsCompletion() {
+  const p = state.pips;
+  if (p.solved) return;
+  const allFilled = p.data.cells.every(c => p.cellOccupant[c]);
+  if (!allFilled) return;
+  const badConstraints = p.data.constraints.filter(cons => pipsRegionStatus(cons) !== 'ok');
+  if (badConstraints.length > 0) {
+    showTryAgainModal(badConstraints.length);
+    return;
+  }
+  p.solved = true;
+  const seconds = (Date.now() - p.startTime) / 1000;
+  const prevBest = bestTime('pips', p.difficulty);
+  recordScore('pips', p.date, p.difficulty, seconds);
+  p.finalSeconds = seconds;
+  stopTimerLoopIfIdle();
+  renderPipsBoard(); renderPipsTray();
+  updatePipsStatus();
+  refreshDaystrip();
+  showCompletionModal('pips', p.difficulty, seconds, prevBest !== null && seconds < prevBest);
+}
+function updatePipsStatus() {
+  const p = state.pips;
+  const statusEl = document.getElementById('pipsStatus');
+  const timerEl = document.getElementById('pipsTimer');
+  if (p.solved) {
+    statusEl.textContent = 'Solved';
+    statusEl.classList.add('solved');
+    timerEl.textContent = formatTime(p.finalSeconds);
+  } else {
+    statusEl.textContent = p.startTime ? '' : 'Select a domino to begin';
+    statusEl.classList.remove('solved');
+    timerEl.textContent = p.startTime ? formatTime((Date.now() - p.startTime) / 1000) : '00:00';
+  }
+}
+
+/* =========================================================
+   TIMER LOOP
+   ========================================================= */
+function startTimerLoop() {
+  if (state.timerHandle) return;
+  state.timerHandle = setInterval(() => {
+    if (state.activeTab === 'sudoku' && state.sudoku && !state.sudoku.solved) updateSudokuStatus();
+    if (state.activeTab === 'pips' && state.pips && !state.pips.solved) updatePipsStatus();
+  }, 1000);
+}
+function stopTimerLoopIfIdle() {
+  const sudokuActive = state.sudoku && state.sudoku.startTime && !state.sudoku.solved;
+  const pipsActive = state.pips && state.pips.startTime && !state.pips.solved;
+  if (!sudokuActive && !pipsActive && state.timerHandle) {
+    clearInterval(state.timerHandle);
+    state.timerHandle = null;
+  }
+}
+
+/* =========================================================
+   COMPLETION MODAL
+   ========================================================= */
+function showCompletionModal(game, difficulty, seconds, isNewBest) {
+  const label = diffLabel(difficulty);
+  const gameName = game === 'sudoku' ? 'Sudoku' : 'Pips';
+  document.getElementById('modalIcon').textContent = '\u{1F389}';
+  document.getElementById('modalTitle').textContent = 'Congratulations!';
+  document.getElementById('modalSubtitle').textContent = 'You solved today’s ' + label + ' ' + gameName + ' in';
+  document.getElementById('modalTime').textContent = formatTime(seconds);
+  document.getElementById('modalTime').hidden = false;
+  document.getElementById('modalBadge').hidden = !isNewBest;
+  document.getElementById('modalCloseBtn').textContent = 'Nice!';
+  document.getElementById('completionModal').hidden = false;
+}
+function showTryAgainModal(badCount) {
+  document.getElementById('modalIcon').textContent = '\u{1F9E9}';
+  document.getElementById('modalTitle').textContent = 'Almost there!';
+  document.getElementById('modalSubtitle').textContent = badCount === 1
+    ? 'One clue isn’t satisfied yet. It’s highlighted in red on the board — take another look.'
+    : badCount + ' clues aren’t satisfied yet. They’re highlighted in red on the board — take another look.';
+  document.getElementById('modalTime').hidden = true;
+  document.getElementById('modalBadge').hidden = true;
+  document.getElementById('modalCloseBtn').textContent = 'Keep trying';
+  document.getElementById('completionModal').hidden = false;
+}
+function hideCompletionModal() {
+  document.getElementById('completionModal').hidden = true;
+}
+function diffLabel(d) { return d.charAt(0).toUpperCase() + d.slice(1); }
+
+/* =========================================================
+   DIFFICULTY SELECTOR
+   ========================================================= */
+function renderDifficultySelect(elId, game, activeDifficulty, dateStr) {
+  const wrap = document.getElementById(elId);
+  wrap.innerHTML = '';
+  DIFFICULTIES.forEach(diff => {
+    const done = !!getScore(game, dateStr, diff);
+    const label = diff.charAt(0).toUpperCase() + diff.slice(1);
+    const btn = el('button', { type: 'button', class: 'difficulty' + (diff === activeDifficulty ? ' active' : '') }, [
+      document.createTextNode(label + (done ? ' ✓' : ''))
+    ]);
+    btn.addEventListener('click', () => {
+      if (diff === activeDifficulty) return;
+      setPrefDifficulty(game, diff);
+      const statusEl = document.getElementById(game === 'sudoku' ? 'sudokuStatus' : 'pipsStatus');
+      if (statusEl) statusEl.textContent = 'Generating puzzle…';
+      setTimeout(() => {
+        if (game === 'sudoku') loadSudoku(state.activeDate, diff);
+        else loadPips(state.activeDate, diff);
+        refreshDaystrip();
+      }, 20);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+/* =========================================================
+   ALMANAC / HISTORY UI
+   ========================================================= */
+function currentStreak(game) {
+  const dates = new Set(getHistory(game).map(s => s.date));
+  let streak = 0;
+  let cursor = todayStr();
+  if (!dates.has(cursor)) cursor = addDays(cursor, -1);
+  while (dates.has(cursor)) { streak++; cursor = addDays(cursor, -1); }
+  return streak;
+}
+function bestTime(game, difficulty) {
+  const h = getHistory(game, difficulty);
+  if (!h.length) return null;
+  return h.reduce((min, s) => s.seconds < min ? s.seconds : min, Infinity);
+}
+function renderStatTiles() {
+  const wrap = document.getElementById('statTiles');
+  wrap.innerHTML = '';
+  const totalCompleted = getHistory().length;
+  const tiles = [
+    { label: 'Sudoku streak', value: currentStreak('sudoku') + 'd', cls: 'sudoku-color' },
+    { label: 'Pips streak', value: currentStreak('pips') + 'd', cls: 'pips-color' },
+    { label: 'Total solved', value: String(totalCompleted), cls: '' }
+  ];
+  tiles.forEach(t => {
+    wrap.appendChild(el('div', { class: 'stat-tile' }, [
+      el('div', { class: 'label', text: t.label }),
+      el('div', { class: 'value ' + t.cls, text: t.value })
+    ]));
+  });
+}
+function renderBestTimes() {
+  const wrap = document.getElementById('bestTimes');
+  wrap.innerHTML = '';
+  [['sudoku', 'Best Sudoku times'], ['pips', 'Best Pips times']].forEach(([game, title]) => {
+    const card = el('div', { class: 'best-times-card ' + game }, [el('h4', { text: title })]);
+    DIFFICULTIES.forEach(diff => {
+      const best = bestTime(game, diff);
+      const label = diff.charAt(0).toUpperCase() + diff.slice(1);
+      card.appendChild(el('div', { class: 'best-times-row' }, [
+        el('span', { text: label }),
+        el('span', { text: best !== null ? formatTime(best) : '—' })
+      ]));
+    });
+    wrap.appendChild(card);
+  });
+}
+const TIER_HEAT_LEVEL = { easy: 1, medium: 2, hard: 3 };
+function renderHeatmap(game) {
+  const weeks = 20;
+  const days = weeks * 7;
+  const history = getHistory(game);
+  const byDate = {};
+  history.forEach(s => {
+    const lvl = TIER_HEAT_LEVEL[s.difficulty] || 1;
+    if (!byDate[s.date] || lvl > byDate[s.date].level) byDate[s.date] = { level: lvl, entry: s };
+  });
+  const grid = el('div', { class: 'heatmap-grid' });
+  const startDow = dayOfWeek(addDays(todayStr(), -(days - 1)));
+  for (let pad = 0; pad < startDow; pad++) grid.appendChild(el('div', { class: 'heatmap-cell', style: 'background:transparent;' }));
+  for (let i = days - 1; i >= 0; i--) {
+    const d = addDays(todayStr(), -i);
+    const hit = byDate[d];
+    const accent = game === 'sudoku' ? '--sudoku' : '--pips';
+    let bg = 'var(--paper-line)';
+    let titleText = d + ' — not played';
+    if (hit) {
+      const strength = [null, '38%', '68%', '100%'][hit.level];
+      bg = 'color-mix(in srgb, var(' + accent + ') ' + strength + ', var(--paper-line))';
+      titleText = d + ' — ' + hit.entry.difficulty + ', ' + formatTime(hit.entry.seconds);
+    }
+    const cell = el('div', { class: 'heatmap-cell', title: titleText });
+    cell.style.background = bg;
+    grid.appendChild(cell);
+  }
+  return grid;
+}
+function renderHeatmaps() {
+  const wrap = document.getElementById('heatmaps');
+  wrap.innerHTML = '';
+  [['sudoku', 'Sudoku activity'], ['pips', 'Pips activity']].forEach(([game, title]) => {
+    const block = el('div', { class: 'heatmap-block ' + game }, [
+      el('h3', { text: title }),
+      renderHeatmap(game),
+      el('div', { class: 'heatmap-legend' }, [
+        document.createTextNode('Not played'),
+        el('div', { class: 'heatmap-cell', style: 'background:var(--paper-line);' }),
+        el('div', { class: 'heatmap-cell', style: 'background:color-mix(in srgb, var(--' + game + ') 38%, var(--paper-line));' }),
+        el('div', { class: 'heatmap-cell', style: 'background:color-mix(in srgb, var(--' + game + ') 68%, var(--paper-line));' }),
+        el('div', { class: 'heatmap-cell', style: 'background:var(--' + game + ');' }),
+        document.createTextNode('Hardest tier played: Easy → Hard')
+      ])
+    ]);
+    wrap.appendChild(block);
+  });
+}
+function renderHistoryTable() {
+  const body = document.getElementById('historyBody');
+  const emptyNote = document.getElementById('historyEmpty');
+  body.innerHTML = '';
+  const history = getHistory();
+  emptyNote.hidden = history.length > 0;
+  history.forEach(s => {
+    body.appendChild(el('tr', {}, [
+      el('td', { text: s.date }),
+      el('td', { text: s.game === 'sudoku' ? 'Sudoku' : 'Pips', class: 'game-' + s.game }),
+      el('td', { text: s.difficulty }),
+      el('td', { text: formatTime(s.seconds) })
+    ]));
+  });
+}
+function renderAlmanac() {
+  renderStatTiles();
+  renderBestTimes();
+  renderHeatmaps();
+  renderHistoryTable();
+}
+
+/* =========================================================
+   DAY STRIP + NAV
+   ========================================================= */
+function refreshDaystrip() {
+  const strip = document.getElementById('daystrip');
+  strip.innerHTML = '';
+  const today = todayStr();
+  for (let i = 13; i >= 0; i--) {
+    const d = addDays(today, -i);
+    const isFuture = d > today;
+    const cls = ['day-chip'];
+    if (d === state.activeDate) cls.push('active');
+    if (isFuture) cls.push('future');
+    const dow = dayOfWeek(d);
+    function tickRow(game) {
+      return el('div', { class: 'tick-row ' + game }, DIFFICULTIES.map(diff =>
+        el('i', { class: getScore(game, d, diff) ? 'done' : '' })
+      ));
+    }
+    const chip = el('div', { class: cls.join(' ') }, [
+      el('div', { class: 'dow', text: DOW_LABELS[dow] }),
+      el('div', { class: 'dom', text: String(dateFromStr(d).getDate()) }),
+      el('div', { class: 'ticks' }, [tickRow('sudoku'), tickRow('pips')])
+    ]);
+    if (!isFuture) chip.addEventListener('click', () => setActiveDate(d));
+    strip.appendChild(chip);
+  }
+  document.getElementById('datePicker').value = state.activeDate;
+  document.getElementById('datePicker').max = today;
+}
+function setActiveDate(dateStr) {
+  state.activeDate = dateStr;
+  refreshDaystrip();
+  const sudokuStatusEl = document.getElementById('sudokuStatus');
+  const pipsStatusEl = document.getElementById('pipsStatus');
+  if (sudokuStatusEl) sudokuStatusEl.textContent = 'Generating puzzle…';
+  if (pipsStatusEl) pipsStatusEl.textContent = 'Generating puzzle…';
+  setTimeout(() => {
+    loadSudoku(dateStr);
+    loadPips(dateStr);
+    refreshDaystrip();
+  }, 20);
+}
+function setActiveTab(tab) {
+  state.activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.game-view').forEach(v => { v.hidden = v.id !== 'view-' + tab; });
+  if (tab === 'almanac') renderAlmanac();
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function initTheme() {
+  const toggle = document.getElementById('themeToggle');
+  toggle.addEventListener('click', () => {
+    const root = document.documentElement;
+    const current = root.getAttribute('data-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    root.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    if (state.activeTab === 'pips' || state.pips) renderPipsBoard();
+  });
+}
+function initSudokuControls() {
+  const numpad = document.getElementById('sudokuNumpad');
+  for (let n = 1; n <= 9; n++) {
+    numpad.appendChild(el('button', { text: String(n), 'data-digit': String(n), onclick: () => sudokuInputDigit(n) }));
+  }
+  document.getElementById('sudokuErase').addEventListener('click', () => sudokuInputDigit(0));
+  document.getElementById('sudokuNotesToggle').addEventListener('click', (e) => {
+    state.sudoku.notesMode = !state.sudoku.notesMode;
+    e.target.classList.toggle('active', state.sudoku.notesMode);
+  });
+  document.getElementById('sudokuReset').addEventListener('click', () => {
+    if (state.sudoku.solved) return;
+    clearProgress('sudoku', state.sudoku.date, state.sudoku.difficulty);
+    loadSudoku(state.sudoku.date, state.sudoku.difficulty);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (state.activeTab !== 'sudoku' || !state.sudoku || state.sudoku.selected === null) return;
+    if (e.key >= '1' && e.key <= '9') sudokuInputDigit(Number(e.key));
+    else if (e.key === '0' || e.key === 'Backspace' || e.key === 'Delete') sudokuInputDigit(0);
+    else if (e.key === 'ArrowLeft') moveSudokuSelection(0, -1);
+    else if (e.key === 'ArrowRight') moveSudokuSelection(0, 1);
+    else if (e.key === 'ArrowUp') moveSudokuSelection(-1, 0);
+    else if (e.key === 'ArrowDown') moveSudokuSelection(1, 0);
+  });
+}
+function moveSudokuSelection(dr, dc) {
+  const s = state.sudoku;
+  let r = Math.floor(s.selected / 9), c = s.selected % 9;
+  r = Math.min(8, Math.max(0, r + dr));
+  c = Math.min(8, Math.max(0, c + dc));
+  selectSudokuCell(r * 9 + c);
+}
+function initPipsControls() {
+  document.getElementById('pipsReset').addEventListener('click', () => {
+    if (state.pips.solved) return;
+    clearProgress('pips', state.pips.date, state.pips.difficulty);
+    loadPips(state.pips.date, state.pips.difficulty);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const p = state.pips;
+    if (!p || p.selectedTray === null || p.dragging) return;
+    if (e.target.closest('.pips-cell') || e.target.closest('.domino-tile')) return;
+    p.selectedTray = null;
+    p.selectedSource = null;
+    renderPipsBoard();
+    renderPipsTray();
+  });
+}
+function initExportImport() {
+  document.getElementById('exportBtn').addEventListener('click', async () => {
+    const db = loadDB();
+    const json = JSON.stringify({ scores: db.scores }, null, 2);
+    if (window.claude && window.claude.downloads) {
+      try {
+        await window.claude.downloads.save({ filename: 'puzzle-almanac-backup.json', data: json });
+      } catch (err) {
+        console.warn('Download declined or unavailable:', err && err.code);
+      }
+    }
+  });
+  document.getElementById('importInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const incoming = JSON.parse(reader.result);
+        const db = loadDB();
+        const existingKeys = new Set(db.scores.map(s => s.game + ':' + s.date));
+        (incoming.scores || []).forEach(s => {
+          const k = s.game + ':' + s.date;
+          if (!existingKeys.has(k)) { db.scores.push(s); existingKeys.add(k); }
+        });
+        saveDB(db);
+        renderAlmanac();
+        refreshDaystrip();
+      } catch (err) { console.warn('Import failed', err); }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+}
+function init() {
+  document.getElementById('todayLabel').textContent = formatLongDate(todayStr());
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setActiveTab(t.dataset.tab)));
+  document.getElementById('datePicker').addEventListener('change', (e) => { if (e.target.value) setActiveDate(e.target.value); });
+  document.getElementById('modalCloseBtn').addEventListener('click', hideCompletionModal);
+  document.getElementById('completionModal').addEventListener('click', (e) => { if (e.target.id === 'completionModal') hideCompletionModal(); });
+  initTheme();
+  initSudokuControls();
+  initPipsControls();
+  initExportImport();
+  refreshDaystrip();
+  loadSudoku(state.activeDate);
+  loadPips(state.activeDate);
+  setActiveTab('sudoku');
+}
+init();
+</script>
+</body>
+</html>
